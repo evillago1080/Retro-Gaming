@@ -95,6 +95,7 @@
       <div id="drive-body" hidden>
         <div class="crumbs" id="crumbs"></div>
         <ul class="list" id="drive-list"></ul>
+        <p class="hint"><button class="btn sec small" id="drive-logout" type="button">Cerrar sesión de Drive</button></p>
       </div>
       <div class="status" id="drive-status" role="status"></div>
       <p class="hint" id="drive-hint"></p>
@@ -105,7 +106,7 @@
       <button class="btn" id="choose" type="button">Elegir archivo</button>
       <input id="file" type="file">
       <div class="status" id="msg" role="status"></div>
-      <p class="hint">Formatos: SNES (.sfc, .smc) y GBA (.gba). El archivo no se sube a ningún servidor.</p>
+      <p class="hint">Formatos: SNES (.sfc, .smc), GBA (.gba) y archivos .zip que los contengan. El archivo no se sube a ningún servidor.</p>
     </section>
   </div>
 
@@ -152,7 +153,78 @@
   function $(id) { return document.getElementById(id); }
   function extOf(name) { return (String(name).split('.').pop() || '').toLowerCase(); }
   function coreOf(name) { return CORES[extOf(name)] || null; }
-  function baseName(name) { return String(name).replace(/\.[^.]+$/, ''); }
+  function isZip(name) { return extOf(name) === 'zip'; }
+  // consola probable según el nombre (p. ej. "Juego.gba.zip" -> gba); null si no se sabe
+  function hintCore(name) { return coreOf(isZip(name) ? String(name).replace(/\.zip$/i, '') : name); }
+  function isRom(name) { return !!coreOf(name) || isZip(name); }
+  function baseName(name) {
+    return String(name).replace(/\.zip$/i, '').replace(/\.(sfc|smc|fig|swc|gba)$/i, '');
+  }
+
+  // ---------- ZIP: extrae el primer juego dentro del archivo ----------
+  function unzipRom(blob) {
+    var size = blob.size;
+    var tailLen = Math.min(size, 65557);
+    return blob.slice(size - tailLen).arrayBuffer().then(function (buf) {
+      var tail = new DataView(buf), eocd = -1, i;
+      for (i = tailLen - 22; i >= 0; i--) {
+        if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error('El archivo ZIP no es válido.');
+      var total = tail.getUint16(eocd + 10, true);
+      var cdSize = tail.getUint32(eocd + 12, true);
+      var cdOff = tail.getUint32(eocd + 16, true);
+      if (cdOff === 0xffffffff || total === 0xffff) throw new Error('Este ZIP no es compatible (demasiado grande).');
+      return blob.slice(cdOff, cdOff + cdSize).arrayBuffer();
+    }).then(function (buf) {
+      var cd = new DataView(buf), dec = new TextDecoder(), p = 0, entries = [];
+      while (p + 46 <= cd.byteLength && cd.getUint32(p, true) === 0x02014b50) {
+        var nlen = cd.getUint16(p + 28, true), elen = cd.getUint16(p + 30, true), clen = cd.getUint16(p + 32, true);
+        entries.push({
+          flags: cd.getUint16(p + 8, true),
+          method: cd.getUint16(p + 10, true),
+          csize: cd.getUint32(p + 20, true),
+          off: cd.getUint32(p + 42, true),
+          name: dec.decode(new Uint8Array(buf, p + 46, nlen))
+        });
+        p += 46 + nlen + elen + clen;
+      }
+      var rom = null;
+      entries.forEach(function (e) {
+        if (rom || /\/$/.test(e.name) || /(^|\/)(__MACOSX\/|\._)/.test(e.name)) return;
+        if (CORES[extOf(e.name)]) rom = e;
+      });
+      if (!rom) throw new Error('El ZIP no contiene un juego .sfc, .smc o .gba.');
+      if (rom.flags & 1) throw new Error('El ZIP tiene contraseña y no se puede abrir.');
+      if (rom.csize === 0xffffffff) throw new Error('Este ZIP no es compatible (demasiado grande).');
+      return blob.slice(rom.off, rom.off + 30).arrayBuffer().then(function (hb) {
+        var lh = new DataView(hb);
+        var start = rom.off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+        var raw = blob.slice(start, start + rom.csize);
+        var done;
+        if (rom.method === 0) {
+          done = Promise.resolve(raw);
+        } else if (rom.method === 8) {
+          if (typeof DecompressionStream === 'undefined') {
+            throw new Error('Tu navegador no puede abrir ZIP. Actualiza Chrome/Safari o descomprime el juego.');
+          }
+          done = new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+        } else {
+          throw new Error('Este tipo de ZIP no es compatible.');
+        }
+        return done.then(function (out) {
+          return { blob: out, core: CORES[extOf(rom.name)] };
+        });
+      });
+    });
+  }
+  // Devuelve { blob, core } listo para el emulador, sea ZIP o archivo directo
+  function prepareRom(blob, name) {
+    if (isZip(name)) return unzipRom(blob);
+    var core = coreOf(name);
+    if (!core) return Promise.reject(new Error('Ese formato no es compatible. Usa .sfc, .smc, .gba o .zip.'));
+    return Promise.resolve({ blob: blob, core: core });
+  }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -257,20 +329,16 @@
   }
 
   // Abre un juego ya disponible como archivo/blob y lo registra en recientes
-  function openGame(blob, name, source, driveId) {
-    var core = coreOf(name);
-    if (!core) return false;
-    var key = source === 'drive' ? 'drive:' + driveId : 'local:' + name + ':' + blob.size;
+  function openGame(blob, name, source, driveId, core, key) {
     var entry = { key: key, name: name, core: core, source: source, driveId: driveId || null, ts: Date.now() };
-    addRecent(entry, blob).then(function () { launch(blob, name, core); });
-    return true;
+    return addRecent(entry, blob).then(function () { launch(blob, name, core); });
   }
 
   function openRecent(entry) {
     var st = $('recents-status');
     st.textContent = 'Abriendo…';
     idbGet(entry.key).then(function (blob) {
-      if (blob) { return openGame(blob, entry.name, entry.source, entry.driveId); }
+      if (blob) { return openGame(blob, entry.name, entry.source, entry.driveId, entry.core, entry.key); }
       if (entry.source === 'drive') {
         if (!driveEnabled) { st.textContent = 'Este juego no está guardado en el dispositivo. Conecta Google Drive para descargarlo de nuevo.'; return; }
         return downloadAndOpen({ id: entry.driveId, name: entry.name }, st);
@@ -297,16 +365,30 @@
     if (f) startLocal(f);
   });
   function startLocal(file) {
-    if (!openGame(file, file.name, 'local')) {
-      $('msg').textContent = 'Ese formato no es compatible. Usa un archivo .sfc, .smc o .gba.';
-    } else {
-      $('msg').textContent = '';
+    var n = file.name;
+    if (!isRom(n)) {
+      $('msg').textContent = 'Ese formato no es compatible. Usa un archivo .sfc, .smc, .gba o .zip.';
+      return;
     }
+    $('msg').textContent = isZip(n) ? 'Descomprimiendo…' : '';
+    prepareRom(file, n).then(function (r) {
+      $('msg').textContent = '';
+      return openGame(r.blob, n, 'local', null, r.core, 'local:' + n + ':' + file.size);
+    }).catch(function (e) { $('msg').textContent = e.message || 'No se pudo abrir el archivo.'; });
   }
   $('change').addEventListener('click', function () { location.reload(); });
 
   // ---------- Google Drive ----------
   var token = null, tokenExp = 0, tokenClient = null, waiting = null;
+  // Si hay una sesión reciente (dura 1 hora), se reutiliza sin volver a iniciar sesión
+  try {
+    var saved = JSON.parse(localStorage.getItem('drive_token') || 'null');
+    if (saved && saved.t && saved.e > Date.now()) { token = saved.t; tokenExp = saved.e; }
+  } catch (e) { /* sin almacenamiento */ }
+  function forgetToken() {
+    token = null; tokenExp = 0;
+    try { localStorage.removeItem('drive_token'); } catch (e) {}
+  }
   var path = [{ id: ROOT_FOLDER_ID, name: 'Mi biblioteca' }];
 
   function loadGsi() {
@@ -331,7 +413,10 @@
           if (resp.error) return w.reject(new Error(resp.error_description || resp.error));
           token = resp.access_token;
           tokenExp = Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000;
-          try { localStorage.setItem('drive_conectado', '1'); } catch (e) {}
+          try {
+            localStorage.setItem('drive_conectado', '1');
+            localStorage.setItem('drive_token', JSON.stringify({ t: token, e: tokenExp }));
+          } catch (e) {}
           w.resolve(token);
         },
         error_callback: function (err) {
@@ -354,7 +439,7 @@
     return getToken().then(function (t) {
       return fetch(url, { headers: { Authorization: 'Bearer ' + t } });
     }).then(function (r) {
-      if (r.status === 401 && !retried) { token = null; return driveFetch(url, true); }
+      if (r.status === 401 && !retried) { forgetToken(); return driveFetch(url, true); }
       if (!r.ok) throw new Error('Google Drive respondió con error ' + r.status + '.');
       return r;
     });
@@ -397,8 +482,12 @@
     statusEl.textContent = 'Descargando… 0 %';
     return driveDownload(file, function (p) { statusEl.textContent = 'Descargando… ' + p + ' %'; })
       .then(function (blob) {
+        statusEl.textContent = isZip(file.name) ? 'Descomprimiendo…' : '';
+        return prepareRom(blob, file.name);
+      })
+      .then(function (r) {
         statusEl.textContent = '';
-        openGame(blob, file.name, 'drive', file.id);
+        return openGame(r.blob, file.name, 'drive', file.id, r.core, 'drive:' + file.id);
       })
       .catch(function (e) { statusEl.textContent = e.message || 'No se pudo descargar el juego.'; });
   }
@@ -427,8 +516,8 @@
       var shown = 0;
       items.forEach(function (f) {
         var isFolder = f.mimeType === 'application/vnd.google-apps.folder';
-        var core = isFolder ? null : coreOf(f.name);
-        if (!isFolder && !core) return;
+        if (!isFolder && !isRom(f.name)) return;
+        var core = isFolder ? null : hintCore(f.name);
         shown++;
         var li = el('li');
         var b = el('button', 'item');
@@ -438,14 +527,14 @@
           b.appendChild(el('span', 'name', f.name));
           b.addEventListener('click', function () { path.push({ id: f.id, name: f.name }); browse(); });
         } else {
-          b.appendChild(el('span', 'tag ' + core, CORE_LABEL[core]));
+          b.appendChild(el('span', 'tag ' + (core || ''), core ? CORE_LABEL[core] : 'ZIP'));
           b.appendChild(el('span', 'name', f.name));
           b.addEventListener('click', function () { downloadAndOpen(f, st); });
         }
         li.appendChild(b);
         ul.appendChild(li);
       });
-      if (!shown) ul.appendChild(el('p', 'empty', 'No hay juegos (.sfc, .smc, .gba) ni subcarpetas aquí.'));
+      if (!shown) ul.appendChild(el('p', 'empty', 'No hay juegos (.sfc, .smc, .gba, .zip) ni subcarpetas aquí.'));
     }).catch(function (e) {
       st.textContent = e.message || 'No se pudo leer la carpeta.';
     });
@@ -469,6 +558,23 @@
         $('drive-status').textContent = e.message || 'No se pudo conectar con Google Drive.';
       });
     });
+    $('drive-logout').addEventListener('click', function () {
+      var t = token;
+      forgetToken();
+      try { localStorage.removeItem('drive_conectado'); } catch (e) {}
+      if (t && window.google && google.accounts && google.accounts.oauth2) {
+        try { google.accounts.oauth2.revoke(t, function () {}); } catch (e) {}
+      }
+      $('drive-body').hidden = true;
+      btn.textContent = 'Conectar con Google Drive';
+      $('drive-status').textContent = 'Sesión de Drive cerrada en este dispositivo.';
+    });
+    // Con sesión vigente, la biblioteca se abre sola
+    if (token && Date.now() < tokenExp) {
+      btn.textContent = 'Actualizar lista';
+      $('drive-status').textContent = 'Conectando…';
+      browse();
+    }
   }
 
   renderRecents();
