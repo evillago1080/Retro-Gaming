@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Consola Retro</title>
+<style>
+  :root {
+    --bg: #14161f;
+    --panel: #1f2330;
+    --text: #f2f3f7;
+    --muted: #a3a8bc;
+    --accent: #ff6b3d;
+    --accent-2: #3dc1ff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f3f4f8;
+      --panel: #ffffff;
+      --text: #1c1f2b;
+      --muted: #5d6378;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  #picker { background: var(--panel); border: 3px dashed var(--accent-2); border-radius: 16px;
+    padding: 36px 20px; text-align: center; transition: background .15s, border-color .15s; }
+  #picker.drag { border-color: var(--accent); background: rgba(255,107,61,.12); }
+  #picker p { margin: 0 0 16px; font-size: 1.1rem; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 12px;
+    padding: 14px 26px; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.sec { background: var(--panel); color: var(--text); border: 2px solid var(--muted); }
+  #file { display: none; }
+  .hint { color: var(--muted); font-size: .92rem; margin-top: 16px; }
+  #msg { color: var(--accent); font-weight: 600; margin-top: 14px; min-height: 1.2em; }
+  #stage { display: none; }
+  #stage.on { display: block; }
+  #game { width: 100%; aspect-ratio: 4 / 3; max-height: 75vh; background: #000; border-radius: 12px; overflow: hidden; }
+  .bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; flex-wrap: wrap; }
+  .title { color: var(--muted); }
+  details { margin-top: 28px; background: var(--panel); border-radius: 12px; padding: 12px 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details li { color: var(--muted); line-height: 1.5; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mi Consola Retro</h1>
+  <p class="sub">Juega tus propios juegos de Super Nintendo y Game Boy Advance desde el navegador.</p>
+
+  <section id="picker">
+    <p>Arrastra aquí el archivo de tu juego o elígelo desde tu computadora</p>
+    <button class="btn" id="choose" type="button">Elegir juego</button>
+    <input id="file" type="file" accept=".sfc,.smc,.fig,.swc,.gba,.zip">
+    <div id="msg" role="status"></div>
+    <p class="hint">Formatos: SNES (.sfc, .smc) y GBA (.gba). El archivo se queda en tu computadora: no se sube a ningún servidor.</p>
+  </section>
+
+  <section id="stage">
+    <div id="game"></div>
+    <div class="bar">
+      <span class="title" id="gamename"></span>
+      <button class="btn sec" id="change" type="button">Cambiar de juego</button>
+    </div>
+  </section>
+
+  <details>
+    <summary>Controles y ayuda</summary>
+    <ul>
+      <li>Los botones del teclado se pueden ver y cambiar en el menú del emulador (icono de engranaje o de control).</li>
+      <li>Si conectas un control (USB o Bluetooth), el navegador lo detecta al presionar un botón.</li>
+      <li>Para guardar tu avance usa el menú del emulador: "Guardar estado" y "Cargar estado".</li>
+      <li>Si no se ve o no suena, prueba con Chrome o Firefox y recarga la página.</li>
+    </ul>
+  </details>
+
+  <footer>Esta página es solo un reproductor. Usa únicamente juegos que sean tuyos. Emulación con EmulatorJS y núcleos de libretro.</footer>
+</main>
+
+<script>
+(function () {
+  var CDN = 'https://cdn.emulatorjs.org/stable/data/';
+  var picker = document.getElementById('picker');
+  var fileInput = document.getElementById('file');
+  var msg = document.getElementById('msg');
+  var stage = document.getElementById('stage');
+
+  // extensión -> núcleo de EmulatorJS
+  var CORES = { sfc: 'snes', smc: 'snes', fig: 'snes', swc: 'snes', gba: 'gba' };
+
+  document.getElementById('choose').addEventListener('click', function () { fileInput.click(); });
+  document.getElementById('change').addEventListener('click', function () { location.reload(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) start(fileInput.files[0]); });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    picker.addEventListener(ev, function (e) { e.preventDefault(); picker.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    picker.addEventListener(ev, function (e) { e.preventDefault(); picker.classList.remove('drag'); });
+  });
+  picker.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) start(f);
+  });
+
+  function start(file) {
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    var core = CORES[ext];
+    if (!core) {
+      msg.textContent = 'Ese formato no es compatible. Usa un archivo .sfc, .smc o .gba.';
+      return;
+    }
+    msg.textContent = '';
+    picker.style.display = 'none';
+    stage.classList.add('on');
+    document.getElementById('gamename').textContent = file.name.replace(/\.[^.]+$/, '');
+
+    window.EJS_player = '#game';
+    window.EJS_core = core;
+    window.EJS_gameUrl = URL.createObjectURL(file);
+    window.EJS_gameName = file.name.replace(/\.[^.]+$/, '');
+    window.EJS_pathtodata = CDN;
+    window.EJS_startOnLoaded = true;
+    window.EJS_language = 'es-ES';
+
+    var s = document.createElement('script');
+    s.src = CDN + 'loader.js';
+    s.onerror = function () {
+      msg.textContent = 'No se pudo cargar el emulador. Revisa tu conexión a internet.';
+      picker.style.display = '';
+      stage.classList.remove('on');
+    };
+    document.body.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
