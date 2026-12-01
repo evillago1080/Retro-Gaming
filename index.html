@@ -9,6 +9,7 @@
     --bg: #14161f;
     --panel: #1f2330;
     --line: #333a4f;
+    --cover: #0e1018;
     --text: #f2f3f7;
     --muted: #a3a8bc;
     --accent: #ff6b3d;
@@ -19,6 +20,7 @@
       --bg: #f3f4f8;
       --panel: #ffffff;
       --line: #d9dce6;
+      --cover: #e7e9f1;
       --text: #1c1f2b;
       --muted: #5d6378;
     }
@@ -27,12 +29,12 @@
   [hidden] { display: none !important; }
   html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
   h1 { font-size: 1.8rem; margin: 0 0 4px; }
-  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  h2 { font-size: 1.15rem; margin: 0; }
   .sub { color: var(--muted); margin: 0 0 24px; }
-  .card { background: var(--panel); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-  #picker { border: 3px dashed var(--accent-2); text-align: center; padding: 28px 20px;
+  .box { background: var(--panel); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+  #picker { border: 3px dashed var(--accent-2); text-align: center; padding: 26px 20px;
     transition: background .15s, border-color .15s; }
   #picker.drag { border-color: var(--accent); background: rgba(255,107,61,.12); }
   #picker p { margin: 0 0 14px; }
@@ -45,23 +47,49 @@
   .hint { color: var(--muted); font-size: .9rem; margin: 12px 0 0; }
   .status { color: var(--accent); font-weight: 600; min-height: 1.3em; margin-top: 10px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .crumbs { color: var(--muted); font-size: .95rem; margin: 12px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .crumbs { color: var(--muted); font-size: .95rem; margin: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .crumbs button { background: none; border: 0; color: var(--accent-2); cursor: pointer; font-size: .95rem; padding: 2px 0; }
-  .crumbs span.cur { color: var(--text); }
-  ul.list { list-style: none; margin: 0; padding: 0; }
-  ul.list li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); }
-  ul.list li:first-child { border-top: 0; }
-  ul.list .item { flex: 1; text-align: left; background: none; border: 0; color: var(--text);
-    padding: 14px 4px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 0; }
-  ul.list .item:hover { color: var(--accent); }
-  ul.list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .tag { font-size: .72rem; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px;
-    background: var(--line); color: var(--muted); flex: none; }
-  .tag.snes { background: rgba(61,193,255,.2); color: var(--accent-2); }
-  .tag.gba { background: rgba(255,107,61,.2); color: var(--accent); }
-  .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1.1rem; padding: 10px; }
-  .x:hover { color: var(--accent); }
-  .empty { color: var(--muted); padding: 8px 0; }
+  .crumbs span.cur { color: var(--text); font-weight: 600; }
+  .empty { color: var(--muted); padding: 8px 0; margin: 0; }
+
+  /* Consolas */
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .grid.consoles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tile { position: relative; border: 0; border-radius: 16px; padding: 16px 12px; cursor: pointer; color: #fff;
+    aspect-ratio: 1.25 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(150deg, var(--c), #0b0d14 135%); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .tile:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .tile svg { width: 64px; height: 40px; opacity: .92; }
+  .tile .lab { font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
+  .tile .full { font-size: .75rem; opacity: .8; margin-top: -4px; text-align: center; }
+
+  /* Juegos */
+  .cardwrap { position: relative; }
+  .card { width: 100%; display: block; text-align: left; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 14px; padding: 8px; cursor: pointer; color: var(--text); }
+  .card:hover { border-color: var(--accent); }
+  .cover { aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--cover);
+    display: flex; align-items: center; justify-content: center; }
+  .cover img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cover .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff;
+    background: linear-gradient(150deg, var(--c), #0b0d14 140%); }
+  .cover .ph svg { width: 56%; opacity: .55; }
+  .ctitle { font-size: .88rem; font-weight: 600; margin: 8px 2px 2px; line-height: 1.25; min-height: 2.5em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .cmeta { font-size: .72rem; color: var(--muted); margin: 0 2px 2px; text-transform: uppercase; letter-spacing: .05em; }
+  .rm { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.6); color: #fff; cursor: pointer; font-size: .9rem; line-height: 1; }
+  .rm:hover { background: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 999px;
+    padding: 8px 14px; cursor: pointer; font-size: .92rem; }
+  .chip:hover { border-color: var(--accent-2); color: var(--accent-2); }
+  .search { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; font-size: 1rem; margin-bottom: 14px; }
+  .search:focus { outline: 2px solid var(--accent-2); }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #000d; color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-weight: 600; z-index: 20; max-width: 90vw; text-align: center; }
   #stage { display: none; }
   #stage.on { display: block; }
   #game { width: 100%; aspect-ratio: 4 / 3; max-height: 75vh; background: #000; border-radius: 12px; overflow: hidden; }
@@ -74,39 +102,38 @@
 <body>
 <main>
   <h1>Mi Consola Retro</h1>
-  <p class="sub">Juega tus propios juegos de Super Nintendo y Game Boy Advance desde el navegador.</p>
+  <p class="sub">Juega tus propios juegos retro desde el navegador.</p>
 
   <div id="menu">
-    <section class="card" id="recents-card">
+    <section class="box" id="recents-card">
       <div class="row">
         <h2>Últimos juegos en este dispositivo</h2>
         <button class="btn sec small" id="clear-recents" type="button" hidden>Borrar lista</button>
       </div>
-      <ul class="list" id="recents"></ul>
+      <div class="grid" id="recents" style="margin-top:14px"></div>
       <p class="empty" id="recents-empty">Todavía no has abierto ningún juego aquí.</p>
-      <div class="status" id="recents-status" role="status"></div>
     </section>
 
-    <section class="card" id="drive-card">
+    <section class="box" id="drive-card">
       <div class="row">
         <h2>Mi biblioteca (Google Drive)</h2>
         <button class="btn small" id="drive-connect" type="button">Conectar con Google Drive</button>
       </div>
+      <div class="status" id="drive-status" role="status"></div>
       <div id="drive-body" hidden>
         <div class="crumbs" id="crumbs"></div>
-        <ul class="list" id="drive-list"></ul>
+        <div id="drive-view"></div>
         <p class="hint"><button class="btn sec small" id="drive-logout" type="button">Cerrar sesión de Drive</button></p>
       </div>
-      <div class="status" id="drive-status" role="status"></div>
       <p class="hint" id="drive-hint"></p>
     </section>
 
-    <section class="card" id="picker">
+    <section class="box" id="picker">
       <p>O arrastra aquí el archivo de tu juego, o elígelo de este dispositivo</p>
       <button class="btn" id="choose" type="button">Elegir archivo</button>
       <input id="file" type="file">
       <div class="status" id="msg" role="status"></div>
-      <p class="hint">Formatos: SNES (.sfc, .smc), GBA (.gba) y archivos .zip que los contengan. El archivo no se sube a ningún servidor.</p>
+      <p class="hint">Acepta juegos sueltos y archivos .zip. El archivo no se sube a ningún servidor.</p>
     </section>
   </div>
 
@@ -125,19 +152,20 @@
       <li>Si conectas un control USB o Bluetooth, el navegador lo detecta al presionar un botón.</li>
       <li>Para guardar tu avance usa el menú del emulador: "Guardar estado" y "Cargar estado".</li>
       <li>La lista de recientes y los juegos guardados son propios de cada dispositivo y navegador.</li>
+      <li>Las portadas se buscan por el nombre del juego en un repositorio público; si no hay coincidencia se muestra un icono de la consola.</li>
       <li>Si no se ve o no suena, prueba con Chrome o Firefox y recarga la página.</li>
     </ul>
   </details>
 
-  <footer>Esta página es solo un reproductor. Usa únicamente juegos que sean tuyos. Emulación con EmulatorJS y núcleos de libretro.</footer>
+  <footer>Esta página es solo un reproductor. Usa únicamente juegos que sean tuyos. Emulación con EmulatorJS y núcleos de libretro. Portadas del proyecto libretro-thumbnails.</footer>
 </main>
+<div id="toast" hidden role="status"></div>
 
 <script>
 (function () {
   'use strict';
 
   // ================= CONFIGURACIÓN =================
-  // Client ID de Google (se obtiene en Google Cloud; no es un secreto).
   var GOOGLE_CLIENT_ID = '211756176888-t850bn4kiqljpr7roqlgj6302uk9s0fm.apps.googleusercontent.com';
   // Carpeta de Drive con tus juegos (solo funciona si inicias sesión con tu cuenta).
   var ROOT_FOLDER_ID = '15xWpklYgpX7sOICO70SMTpGlKWbSkDfX';
@@ -146,23 +174,264 @@
 
   var CDN = 'https://cdn.emulatorjs.org/stable/data/';
   var SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
-  var CORES = { sfc: 'snes', smc: 'snes', fig: 'snes', swc: 'snes', gba: 'gba' };
-  var CORE_LABEL = { snes: 'SNES', gba: 'GBA' };
+  var THUMBS_API = 'https://api.github.com/repos/libretro-thumbnails/';
+  var THUMBS_RAW = 'https://raw.githubusercontent.com/libretro-thumbnails/';
   var driveEnabled = /\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID) && GOOGLE_CLIENT_ID.indexOf('PEGA_AQUI') !== 0;
+
+  // Consolas compatibles. La clave es el sistema de EmulatorJS.
+  var CONSOLES = {
+    snes:      { label: 'SNES',  full: 'Super Nintendo', color: '#7a6cf0', icon: 'pad',      exts: ['sfc', 'smc', 'fig', 'swc'],
+                 repo: 'Nintendo_-_Super_Nintendo_Entertainment_System', match: /\bsnes\b|super ?nintendo|super ?nes|super ?famicom/ },
+    nes:       { label: 'NES',   full: 'Nintendo NES', color: '#d9453a', icon: 'pad',      exts: ['nes', 'unf', 'unif'],
+                 repo: 'Nintendo_-_Nintendo_Entertainment_System', match: /\bnes\b|famicom|nintendo ?entertainment/ },
+    gba:       { label: 'GBA',   full: 'Game Boy Advance', color: '#5b5bd6', icon: 'handheld', exts: ['gba'],
+                 repo: 'Nintendo_-_Game_Boy_Advance', match: /game ?boy ?advance|\bgba\b/ },
+    nds:       { label: 'DS',    full: 'Nintendo DS', color: '#2a9d8f', icon: 'handheld', exts: ['nds'],
+                 repo: 'Nintendo_-_Nintendo_DS', match: /desmume|melonds|nintendo ?ds|\bnds\b/ },
+    n64:       { label: 'N64',   full: 'Nintendo 64', color: '#2e9e4f', icon: 'pad',      exts: ['z64', 'n64', 'v64'],
+                 repo: 'Nintendo_-_Nintendo_64', match: /nintendo ?64|\bn64\b/ },
+    segaMD:    { label: 'MD',    full: 'Sega Mega Drive', color: '#1f6fd1', icon: 'pad',      exts: ['md', 'gen', 'smd', 'bin'],
+                 repo: 'Sega_-_Mega_Drive_-_Genesis', match: /mega ?drive|genesis/ },
+    segaMS:    { label: 'SMS',   full: 'Sega Master System', color: '#c2410c', icon: 'pad',      exts: ['sms'],
+                 repo: 'Sega_-_Master_System_-_Mark_III', match: /master ?system|\bsms\b/ },
+    atari2600: { label: '2600',  full: 'Atari 2600', color: '#8a5a2b', icon: 'stick',    exts: ['a26', 'bin'],
+                 repo: 'Atari_-_2600', match: /atari ?2600|\b2600\b/ },
+    psx:       { label: 'PS1',   full: 'PlayStation', color: '#4b5563', icon: 'pad',      exts: ['chd', 'pbp', 'iso', 'img'],
+                 repo: 'Sony_-_PlayStation', match: /playstation|\bpsx\b|\bps ?1\b|\bps one\b/ }
+  };
+  var ORDER = ['snes', 'nes', 'gba', 'nds', 'n64', 'segaMD', 'segaMS', 'atari2600', 'psx'];
+
+  // extensión -> consola, solo cuando la extensión es inequívoca
+  var EXT_CORE = (function () {
+    var count = {}, map = {};
+    ORDER.forEach(function (c) { CONSOLES[c].exts.forEach(function (e) { count[e] = (count[e] || 0) + 1; map[e] = c; }); });
+    Object.keys(count).forEach(function (e) { if (count[e] > 1) delete map[e]; });
+    return map;
+  })();
+
+  var ICONS = {
+    pad: '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="3" y="6" width="58" height="28" rx="13"/><path d="M17 14v12M11 20h12"/><circle cx="44" cy="23" r="3" fill="currentColor"/><circle cx="52" cy="17" r="3" fill="currentColor"/></svg>',
+    handheld: '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="3" y="4" width="58" height="32" rx="9"/><rect x="21" y="10" width="22" height="18" rx="2"/><path d="M11 16v10M6 21h10"/><circle cx="52" cy="22" r="2.6" fill="currentColor"/><circle cx="56" cy="17" r="2.6" fill="currentColor"/></svg>',
+    stick: '<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="12" y="29" width="40" height="8" rx="3"/><path d="M32 29V12"/><circle cx="32" cy="9" r="6" fill="currentColor"/></svg>'
+  };
 
   function $(id) { return document.getElementById(id); }
   function extOf(name) { return (String(name).split('.').pop() || '').toLowerCase(); }
-  function coreOf(name) { return CORES[extOf(name)] || null; }
   function isZip(name) { return extOf(name) === 'zip'; }
-  // consola probable según el nombre (p. ej. "Juego.gba.zip" -> gba); null si no se sabe
-  function hintCore(name) { return coreOf(isZip(name) ? String(name).replace(/\.zip$/i, '') : name); }
-  function isRom(name) { return !!coreOf(name) || isZip(name); }
   function baseName(name) {
-    return String(name).replace(/\.zip$/i, '').replace(/\.(sfc|smc|fig|swc|gba)$/i, '');
+    return String(name).replace(/\.zip$/i, '')
+      .replace(/\.(sfc|smc|fig|swc|nes|unf|unif|gba|nds|z64|n64|v64|md|gen|smd|bin|sms|a26|chd|pbp|iso|img)$/i, '');
+  }
+  function cleanTitle(name) {
+    var b = baseName(name), t = b.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+/g, ' ').trim();
+    return t || b;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function iconEl(core) {
+    var d = el('span');
+    d.style.display = 'contents';
+    d.innerHTML = ICONS[CONSOLES[core].icon] || ICONS.pad; // texto fijo del propio código
+    return d.firstChild;
+  }
+  function classify(name) {
+    var n = String(name).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    if (/psp|portable|3ds|vita|ps ?[2-5]\b|playstation ?[2-5]/.test(n)) return null;
+    for (var i = 0; i < ORDER.length; i++) { if (CONSOLES[ORDER[i]].match.test(n)) return ORDER[i]; }
+    return null;
+  }
+  function isRomIn(core, name) { return isZip(name) || CONSOLES[core].exts.indexOf(extOf(name)) >= 0; }
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = $('toast');
+    clearTimeout(toastTimer);
+    if (!text) { t.hidden = true; return; }
+    t.textContent = text; t.hidden = false;
+  }
+  function toastBrief(text) { toast(text); toastTimer = setTimeout(function () { toast(''); }, 4000); }
+
+  // ---------- Almacenamiento local (IndexedDB) ----------
+  function openDb() {
+    return new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+      var r = indexedDB.open('consola-retro', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('roms'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbRun(mode, fn) {
+    return openDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('roms', mode);
+        var req = fn(tx.objectStore('roms'));
+        tx.oncomplete = function () { res(req && req.result); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(key) { return idbRun('readonly', function (s) { return s.get(key); }); }
+  function idbPut(key, val) { return idbRun('readwrite', function (s) { return s.put(val, key); }); }
+  function idbDel(key) { return idbRun('readwrite', function (s) { return s.delete(key); }); }
+
+  // ---------- Portadas (libretro-thumbnails) ----------
+  var STOP = { the: 1, a: 1, an: 1, of: 1, and: 1, version: 1, edition: 1 };
+  function tokens(s) {
+    s = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ');
+    s = s.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
+    return s.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(function (t) { return t && !STOP[t]; });
+  }
+  function regionRank(name) {
+    var r = /USA/.test(name) ? 0 : /World/.test(name) ? 1 : /Europe/.test(name) ? 2 : 3;
+    if (/\((Beta|Proto|Demo|Sample|Unl|Pirate|Kiosk)/i.test(name)) r += 5;
+    return r;
+  }
+  function buildIndex(names) {
+    var entries = [], map = {};
+    names.forEach(function (n) {
+      var base = n.replace(/\.png$/i, ''), toks = tokens(base), set = {};
+      toks.forEach(function (t) { set[t] = 1; });
+      var idx = entries.length;
+      entries.push({ n: n, set: set, len: Object.keys(set).length || 1, rank: regionRank(base) });
+      Object.keys(set).forEach(function (t) { (map[t] = map[t] || []).push(idx); });
+    });
+    return { entries: entries, map: map };
+  }
+  function findCover(index, gameName) {
+    var G = tokens(baseName(gameName)), seen = {};
+    G = G.filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; });
+    if (!G.length) return null;
+    var rare = null;
+    for (var i = 0; i < G.length; i++) {
+      var lst = index.map[G[i]];
+      if (!lst) return null;
+      if (!rare || lst.length < index.map[rare].length) rare = G[i];
+    }
+    var best = null, bestScore = 0;
+    index.map[rare].forEach(function (k) {
+      var e = index.entries[k];
+      for (var j = 0; j < G.length; j++) { if (!e.set[G[j]]) return; }
+      var score = G.length / e.len;
+      if (!best || score > bestScore || (score === bestScore && e.rank < best.rank)) { best = e; bestScore = score; }
+    });
+    return best ? best.n : null;
+  }
+  var thumbIdx = {};
+  function fetchNames(repo) {
+    return fetch(THUMBS_API + repo + '/git/trees/master').then(function (r) {
+      if (!r.ok) throw new Error('api ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var e = (d.tree || []).filter(function (x) { return x.path === 'Named_Boxarts'; })[0];
+      if (!e) throw new Error('sin Named_Boxarts');
+      return fetch(THUMBS_API + repo + '/git/trees/' + e.sha);
+    }).then(function (r) {
+      if (!r.ok) throw new Error('api ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      return (d.tree || []).map(function (x) { return x.path; }).filter(function (p) { return /\.png$/i.test(p); });
+    });
+  }
+  function loadThumbIndex(core) {
+    if (thumbIdx[core]) return thumbIdx[core];
+    var key = 'thumbs:' + core;
+    var p = idbGet(key).catch(function () { return null; }).then(function (c) {
+      if (c && c.names && c.names.length && Date.now() - c.ts < 30 * 864e5) return c.names;
+      return fetchNames(CONSOLES[core].repo).then(function (names) {
+        if (names.length) idbPut(key, { names: names, ts: Date.now() }).catch(function () {});
+        return names;
+      });
+    }).then(function (names) { return names.length ? buildIndex(names) : null; })
+      .catch(function () { delete thumbIdx[core]; return null; });
+    thumbIdx[core] = p;
+    return p;
+  }
+  // Descarga la portada una vez, la reduce y la guarda en el dispositivo
+  function coverSrc(core, fileName) {
+    var url = THUMBS_RAW + CONSOLES[core].repo + '/master/Named_Boxarts/' + encodeURIComponent(fileName);
+    var key = 'cover:' + url;
+    return idbGet(key).catch(function () { return null; }).then(function (b) {
+      if (b) return URL.createObjectURL(b);
+      return new Promise(function (res, rej) {
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.onload = function () {
+          try {
+            var sc = Math.min(1, 260 / img.naturalWidth), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+            c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+            var g = c.getContext('2d');
+            g.fillStyle = '#0e1018'; g.fillRect(0, 0, c.width, c.height);
+            g.drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(function (blob) {
+              if (blob) { idbPut(key, blob).catch(function () {}); res(URL.createObjectURL(blob)); } else res(url);
+            }, 'image/jpeg', 0.82);
+          } catch (e) { res(url); }
+        };
+        img.onerror = function () { rej(new Error('sin portada')); };
+        img.src = url;
+      });
+    });
+  }
+  var observer = null;
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (it.isIntersecting) { observer.unobserve(it.target); if (it.target._load) it.target._load(); }
+      });
+    }, { rootMargin: '300px' });
+  }
+  // Tarjeta de juego con portada que se carga cuando se ve en pantalla
+  function makeCard(title, core, fullName, meta, onOpen, onRemove) {
+    var wrap = el('div', 'cardwrap');
+    wrap.dataset.title = (title + ' ' + fullName).toLowerCase();
+    var b = el('button', 'card');
+    b.type = 'button';
+    b.setAttribute('aria-label', title);
+    var cover = el('div', 'cover');
+    var ph = el('div', 'ph');
+    ph.style.setProperty('--c', CONSOLES[core].color);
+    ph.appendChild(iconEl(core));
+    cover.appendChild(ph);
+    b.appendChild(cover);
+    b.appendChild(el('div', 'ctitle', title));
+    b.appendChild(el('div', 'cmeta', meta));
+    b.addEventListener('click', onOpen);
+    wrap.appendChild(b);
+    if (onRemove) {
+      var x = el('button', 'rm', '✕');
+      x.type = 'button';
+      x.title = 'Quitar de la lista';
+      x.addEventListener('click', onRemove);
+      wrap.appendChild(x);
+    }
+    cover._load = function () {
+      loadThumbIndex(core).then(function (idx) {
+        if (!idx) return;
+        var f = findCover(idx, fullName);
+        if (!f) return;
+        return coverSrc(core, f).then(function (src) {
+          var img = new Image();
+          img.alt = '';
+          img.decoding = 'async';
+          img.onload = function () { cover.textContent = ''; cover.appendChild(img); };
+          img.src = src;
+        });
+      }).catch(function () { /* se queda el icono */ });
+    };
+    if (observer) observer.observe(cover); else cover._load();
+    return wrap;
   }
 
-  // ---------- ZIP: extrae el primer juego dentro del archivo ----------
-  function unzipRom(blob) {
+  // ---------- ZIP: extrae el primer juego válido ----------
+  function unzipRom(blob, pick) {
     var size = blob.size;
     var tailLen = Math.min(size, 65557);
     return blob.slice(size - tailLen).arrayBuffer().then(function (buf) {
@@ -189,12 +458,13 @@
         });
         p += 46 + nlen + elen + clen;
       }
-      var rom = null;
+      var rom = null, core = null;
       entries.forEach(function (e) {
         if (rom || /\/$/.test(e.name) || /(^|\/)(__MACOSX\/|\._)/.test(e.name)) return;
-        if (CORES[extOf(e.name)]) rom = e;
+        var c = pick(e.name);
+        if (c) { rom = e; core = c; }
       });
-      if (!rom) throw new Error('El ZIP no contiene un juego .sfc, .smc o .gba.');
+      if (!rom) throw new Error('El ZIP no contiene un juego compatible con esta consola.');
       if (rom.flags & 1) throw new Error('El ZIP tiene contraseña y no se puede abrir.');
       if (rom.csize === 0xffffffff) throw new Error('Este ZIP no es compatible (demasiado grande).');
       return blob.slice(rom.off, rom.off + 30).arrayBuffer().then(function (hb) {
@@ -213,50 +483,26 @@
           throw new Error('Este tipo de ZIP no es compatible.');
         }
         return done.then(function (out) {
-          return { blob: out, core: CORES[extOf(rom.name)] };
+          return { blob: out, core: core, fileName: rom.name.split('/').pop() };
         });
       });
     });
   }
-  // Devuelve { blob, core } listo para el emulador, sea ZIP o archivo directo
-  function prepareRom(blob, name) {
-    if (isZip(name)) return unzipRom(blob);
-    var core = coreOf(name);
-    if (!core) return Promise.reject(new Error('Ese formato no es compatible. Usa .sfc, .smc, .gba o .zip.'));
-    return Promise.resolve({ blob: blob, core: core });
-  }
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-
-  // ---------- Almacenamiento local de juegos (IndexedDB) ----------
-  function openDb() {
-    return new Promise(function (res, rej) {
-      if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
-      var r = indexedDB.open('consola-retro', 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore('roms'); };
-      r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { rej(r.error); };
-    });
-  }
-  function idbRun(mode, fn) {
-    return openDb().then(function (db) {
-      return new Promise(function (res, rej) {
-        var tx = db.transaction('roms', mode);
-        var req = fn(tx.objectStore('roms'));
-        tx.oncomplete = function () { res(req && req.result); };
-        tx.onerror = function () { rej(tx.error); };
-        tx.onabort = function () { rej(tx.error); };
+  // Devuelve { blob, core, fileName } listo para el emulador
+  function prepareRom(blob, name, hint) {
+    if (isZip(name)) {
+      if (hint === 'psx') return Promise.resolve({ blob: blob, core: 'psx', fileName: name }); // el emulador lee el ZIP completo
+      var exts = hint ? CONSOLES[hint].exts : null;
+      return unzipRom(blob, function (n) {
+        var e = extOf(n);
+        if (hint) return exts.indexOf(e) >= 0 ? hint : null;
+        return EXT_CORE[e] || null;
       });
-    });
+    }
+    var core = hint || EXT_CORE[extOf(name)];
+    if (!core) return Promise.reject(new Error('No reconozco ese formato. Usa un juego de las consolas compatibles o un .zip.'));
+    return Promise.resolve({ blob: blob, core: core, fileName: name });
   }
-  function idbGet(key) { return idbRun('readonly', function (s) { return s.get(key); }); }
-  function idbPut(key, blob) { return idbRun('readwrite', function (s) { return s.put(blob, key); }); }
-  function idbDel(key) { return idbRun('readwrite', function (s) { return s.delete(key); }); }
-  function idbClear() { return idbRun('readwrite', function (s) { return s.clear(); }); }
 
   // ---------- Recientes (por dispositivo) ----------
   function loadRecents() {
@@ -274,47 +520,39 @@
     return idbPut(entry.key, blob).catch(function () { /* si no cabe, sigue funcionando sin caché */ });
   }
   function renderRecents() {
-    var list = loadRecents();
-    var ul = $('recents');
-    ul.textContent = '';
+    var list = loadRecents().filter(function (e) { return CONSOLES[e.core]; });
+    var g = $('recents');
+    g.textContent = '';
     $('recents-empty').hidden = list.length > 0;
     $('clear-recents').hidden = list.length === 0;
     list.forEach(function (entry) {
-      var li = el('li');
-      var b = el('button', 'item');
-      b.type = 'button';
-      b.appendChild(el('span', 'tag ' + entry.core, CORE_LABEL[entry.core] || entry.core));
-      b.appendChild(el('span', 'name', entry.name));
-      b.appendChild(el('span', 'tag', entry.source === 'drive' ? 'DRIVE' : 'LOCAL'));
-      b.addEventListener('click', function () { openRecent(entry); });
-      var x = el('button', 'x', '✕');
-      x.type = 'button';
-      x.title = 'Quitar de la lista';
-      x.addEventListener('click', function () {
-        saveRecents(loadRecents().filter(function (r) { return r.key !== entry.key; }));
-        idbDel(entry.key).catch(function () {});
-        renderRecents();
-      });
-      li.appendChild(b);
-      li.appendChild(x);
-      ul.appendChild(li);
+      g.appendChild(makeCard(cleanTitle(entry.name), entry.core, entry.name,
+        CONSOLES[entry.core].label + (entry.source === 'drive' ? ' · Drive' : ' · Local'),
+        function () { openRecent(entry); },
+        function () {
+          saveRecents(loadRecents().filter(function (r) { return r.key !== entry.key; }));
+          idbDel(entry.key).catch(function () {});
+          renderRecents();
+        }));
     });
   }
   $('clear-recents').addEventListener('click', function () {
+    loadRecents().forEach(function (x) { idbDel(x.key).catch(function () {}); });
     saveRecents([]);
-    idbClear().catch(function () {});
     renderRecents();
   });
 
   // ---------- Lanzar el emulador ----------
-  function launch(blob, name, core) {
+  function launch(blob, fileName, displayName, core) {
+    toast('');
     $('menu').hidden = true;
     $('stage').classList.add('on');
-    $('gamename').textContent = baseName(name);
+    $('gamename').textContent = cleanTitle(displayName);
     window.EJS_player = '#game';
     window.EJS_core = core;
-    window.EJS_gameUrl = URL.createObjectURL(blob);
-    window.EJS_gameName = baseName(name);
+    // Se entrega como archivo con su nombre real: así el emulador conoce la extensión
+    window.EJS_gameUrl = new File([blob], fileName, { type: 'application/octet-stream' });
+    window.EJS_gameName = baseName(displayName);
     window.EJS_pathtodata = CDN;
     window.EJS_startOnLoaded = true;
     window.EJS_language = 'es-ES';
@@ -323,30 +561,28 @@
     s.onerror = function () {
       $('stage').classList.remove('on');
       $('menu').hidden = false;
-      $('msg').textContent = 'No se pudo cargar el emulador. Revisa tu conexión a internet.';
+      toastBrief('No se pudo cargar el emulador. Revisa tu conexión a internet.');
     };
     document.body.appendChild(s);
   }
-
-  // Abre un juego ya disponible como archivo/blob y lo registra en recientes
-  function openGame(blob, name, source, driveId, core, key) {
-    var entry = { key: key, name: name, core: core, source: source, driveId: driveId || null, ts: Date.now() };
-    return addRecent(entry, blob).then(function () { launch(blob, name, core); });
+  function openGame(blob, name, source, driveId, core, key, fileName) {
+    var entry = { key: key, name: name, core: core, source: source, driveId: driveId || null, fileName: fileName, ts: Date.now() };
+    return addRecent(entry, blob).then(function () { launch(blob, fileName || name, name, core); });
   }
-
   function openRecent(entry) {
-    var st = $('recents-status');
-    st.textContent = 'Abriendo…';
+    toast('Abriendo…');
     idbGet(entry.key).then(function (blob) {
-      if (blob) { return openGame(blob, entry.name, entry.source, entry.driveId, entry.core, entry.key); }
-      if (entry.source === 'drive') {
-        if (!driveEnabled) { st.textContent = 'Este juego no está guardado en el dispositivo. Conecta Google Drive para descargarlo de nuevo.'; return; }
-        return downloadAndOpen({ id: entry.driveId, name: entry.name }, st);
+      var fileName = entry.fileName;
+      if (!fileName) { // registros de versiones anteriores
+        fileName = isZip(entry.name) ? baseName(entry.name) + '.' + CONSOLES[entry.core].exts[0] : entry.name;
       }
-      st.textContent = 'Este juego ya no está guardado en el dispositivo. Vuelve a elegir el archivo.';
-    }).catch(function () {
-      st.textContent = 'No se pudo abrir el juego guardado. Vuelve a elegirlo.';
-    });
+      if (blob) return openGame(blob, entry.name, entry.source, entry.driveId, entry.core, entry.key, fileName);
+      if (entry.source === 'drive') {
+        if (!driveEnabled) { toastBrief('Este juego no está guardado aquí. Conecta Google Drive para descargarlo.'); return; }
+        return downloadAndOpen({ id: entry.driveId, name: entry.name }, entry.core);
+      }
+      toastBrief('Este juego ya no está guardado en el dispositivo. Vuelve a elegir el archivo.');
+    }).catch(function () { toastBrief('No se pudo abrir el juego guardado. Vuelve a elegirlo.'); });
   }
 
   // ---------- Archivo local ----------
@@ -366,14 +602,10 @@
   });
   function startLocal(file) {
     var n = file.name;
-    if (!isRom(n)) {
-      $('msg').textContent = 'Ese formato no es compatible. Usa un archivo .sfc, .smc, .gba o .zip.';
-      return;
-    }
     $('msg').textContent = isZip(n) ? 'Descomprimiendo…' : '';
-    prepareRom(file, n).then(function (r) {
+    prepareRom(file, n, null).then(function (r) {
       $('msg').textContent = '';
-      return openGame(r.blob, n, 'local', null, r.core, 'local:' + n + ':' + file.size);
+      return openGame(r.blob, n, 'local', null, r.core, 'local:' + n + ':' + file.size, r.fileName);
     }).catch(function (e) { $('msg').textContent = e.message || 'No se pudo abrir el archivo.'; });
   }
   $('change').addEventListener('click', function () { location.reload(); });
@@ -389,7 +621,7 @@
     token = null; tokenExp = 0;
     try { localStorage.removeItem('drive_token'); } catch (e) {}
   }
-  var path = [{ id: ROOT_FOLDER_ID, name: 'Mi biblioteca' }];
+  var path = [{ id: ROOT_FOLDER_ID, name: 'Mi biblioteca', core: null }];
 
   function loadGsi() {
     return new Promise(function (res, rej) {
@@ -419,7 +651,7 @@
           } catch (e) {}
           w.resolve(token);
         },
-        error_callback: function (err) {
+        error_callback: function () {
           var w = waiting; waiting = null;
           if (w) w.reject(new Error('Inicio de sesión cancelado.'));
         }
@@ -478,18 +710,17 @@
       return pump();
     });
   }
-  function downloadAndOpen(file, statusEl) {
-    statusEl.textContent = 'Descargando… 0 %';
-    return driveDownload(file, function (p) { statusEl.textContent = 'Descargando… ' + p + ' %'; })
+  function downloadAndOpen(file, core) {
+    toast('Descargando… 0 %');
+    return driveDownload(file, function (p) { toast('Descargando… ' + p + ' %'); })
       .then(function (blob) {
-        statusEl.textContent = isZip(file.name) ? 'Descomprimiendo…' : '';
-        return prepareRom(blob, file.name);
+        if (isZip(file.name)) toast('Descomprimiendo…');
+        return prepareRom(blob, file.name, core);
       })
       .then(function (r) {
-        statusEl.textContent = '';
-        return openGame(r.blob, file.name, 'drive', file.id, r.core, 'drive:' + file.id);
+        return openGame(r.blob, file.name, 'drive', file.id, r.core, 'drive:' + file.id, r.fileName);
       })
-      .catch(function (e) { statusEl.textContent = e.message || 'No se pudo descargar el juego.'; });
+      .catch(function (e) { toastBrief(e.message || 'No se pudo descargar el juego.'); });
   }
 
   function renderCrumbs() {
@@ -504,37 +735,104 @@
       c.appendChild(b);
     });
   }
+  function consoleTile(core, onOpen) {
+    var c = CONSOLES[core];
+    var b = el('button', 'tile');
+    b.type = 'button';
+    b.style.setProperty('--c', c.color);
+    b.setAttribute('aria-label', c.full);
+    b.appendChild(iconEl(core));
+    b.appendChild(el('span', 'lab', c.label));
+    b.appendChild(el('span', 'full', c.full));
+    b.addEventListener('click', onOpen);
+    return b;
+  }
+  function renderView(items) {
+    var view = $('drive-view');
+    view.textContent = '';
+    var atRoot = path.length === 1;
+    var folders = items.filter(function (f) { return f.mimeType === 'application/vnd.google-apps.folder'; });
+    var files = items.filter(function (f) { return f.mimeType !== 'application/vnd.google-apps.folder'; });
+
+    if (atRoot) {
+      var found = [], hidden = [];
+      folders.forEach(function (f) {
+        var c = classify(f.name);
+        if (c) found.push({ f: f, c: c }); else hidden.push(f.name);
+      });
+      found.sort(function (a, b) { return ORDER.indexOf(a.c) - ORDER.indexOf(b.c); });
+      var g = el('div', 'grid consoles');
+      found.forEach(function (x) {
+        g.appendChild(consoleTile(x.c, function () { path.push({ id: x.f.id, name: x.f.name, core: x.c }); browse(); }));
+      });
+      if (found.length) view.appendChild(g);
+      var loose = files.filter(function (f) { return EXT_CORE[extOf(f.name)]; });
+      if (loose.length) {
+        var lg = el('div', 'grid');
+        lg.style.marginTop = '14px';
+        loose.forEach(function (f) {
+          var core = EXT_CORE[extOf(f.name)];
+          lg.appendChild(makeCard(cleanTitle(f.name), core, f.name, CONSOLES[core].label, function () { downloadAndOpen(f, core); }));
+        });
+        view.appendChild(lg);
+      }
+      if (!found.length && !loose.length) {
+        view.appendChild(el('p', 'empty', 'No encontré carpetas de consolas compatibles. Nombra las carpetas, por ejemplo, "SNES" o "Gameboy Advance".'));
+      }
+      if (hidden.length) {
+        view.appendChild(el('p', 'hint', 'Carpetas ocultas porque esa consola aún no es compatible: ' + hidden.join(', ') + '.'));
+      }
+      return;
+    }
+
+    var core = path[1].core;
+    if (folders.length) {
+      var chips = el('div', 'chips');
+      folders.forEach(function (f) {
+        var b = el('button', 'chip', f.name);
+        b.type = 'button';
+        b.addEventListener('click', function () { path.push({ id: f.id, name: f.name, core: core }); browse(); });
+        chips.appendChild(b);
+      });
+      view.appendChild(chips);
+    }
+    var games = files.filter(function (f) { return isRomIn(core, f.name); });
+    if (!games.length) {
+      if (!folders.length) view.appendChild(el('p', 'empty', 'No hay juegos compatibles aquí todavía.'));
+      return;
+    }
+    var search = el('input', 'search');
+    search.type = 'search';
+    search.placeholder = 'Buscar entre ' + games.length + ' juegos';
+    search.setAttribute('aria-label', 'Buscar juego');
+    view.appendChild(search);
+    var grid = el('div', 'grid');
+    games.forEach(function (f) {
+      grid.appendChild(makeCard(cleanTitle(f.name), core, f.name, CONSOLES[core].label + (isZip(f.name) ? ' · zip' : ''),
+        function () { downloadAndOpen(f, core); }));
+    });
+    view.appendChild(grid);
+    var none = el('p', 'empty', 'Ningún juego coincide con tu búsqueda.');
+    none.hidden = true;
+    view.appendChild(none);
+    search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase(), shown = 0;
+      Array.prototype.forEach.call(grid.children, function (w) {
+        var ok = !q || w.dataset.title.indexOf(q) >= 0;
+        w.hidden = !ok;
+        if (ok) shown++;
+      });
+      none.hidden = shown > 0;
+    });
+  }
   function browse() {
     var st = $('drive-status');
-    st.textContent = 'Cargando carpeta…';
+    st.textContent = 'Cargando…';
     renderCrumbs();
-    driveList(path[path.length - 1].id).then(function (items) {
+    return driveList(path[path.length - 1].id).then(function (items) {
       st.textContent = '';
       $('drive-body').hidden = false;
-      var ul = $('drive-list');
-      ul.textContent = '';
-      var shown = 0;
-      items.forEach(function (f) {
-        var isFolder = f.mimeType === 'application/vnd.google-apps.folder';
-        if (!isFolder && !isRom(f.name)) return;
-        var core = isFolder ? null : hintCore(f.name);
-        shown++;
-        var li = el('li');
-        var b = el('button', 'item');
-        b.type = 'button';
-        if (isFolder) {
-          b.appendChild(el('span', 'tag', 'CARPETA'));
-          b.appendChild(el('span', 'name', f.name));
-          b.addEventListener('click', function () { path.push({ id: f.id, name: f.name }); browse(); });
-        } else {
-          b.appendChild(el('span', 'tag ' + (core || ''), core ? CORE_LABEL[core] : 'ZIP'));
-          b.appendChild(el('span', 'name', f.name));
-          b.addEventListener('click', function () { downloadAndOpen(f, st); });
-        }
-        li.appendChild(b);
-        ul.appendChild(li);
-      });
-      if (!shown) ul.appendChild(el('p', 'empty', 'No hay juegos (.sfc, .smc, .gba, .zip) ni subcarpetas aquí.'));
+      renderView(items);
     }).catch(function (e) {
       st.textContent = e.message || 'No se pudo leer la carpeta.';
     });
@@ -553,7 +851,7 @@
     $('drive-hint').textContent = 'Tu carpeta se mantiene privada: la página la lee con tu propia sesión de Google.';
     btn.addEventListener('click', function () {
       $('drive-status').textContent = 'Conectando…';
-      path = [{ id: ROOT_FOLDER_ID, name: 'Mi biblioteca' }];
+      path = [{ id: ROOT_FOLDER_ID, name: 'Mi biblioteca', core: null }];
       getToken().then(browse).catch(function (e) {
         $('drive-status').textContent = e.message || 'No se pudo conectar con Google Drive.';
       });
